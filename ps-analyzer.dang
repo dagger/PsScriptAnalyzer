@@ -18,7 +18,8 @@ type PsAnalyzer {
   pub includeExtraFiles: [String!]! = []
 
   """
-  Run PSScriptAnalyzer on all PowerShell scripts in the workspace
+  Run PSScriptAnalyzer on all PowerShell scripts at or below the client's
+  working directory
   """
   pub check(ws: Workspace!): Void @check {
     let include = ["**/*.ps1", "**/*.psm1", "**/*.psd1"] + includeExtraFiles
