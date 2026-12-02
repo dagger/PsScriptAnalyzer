@@ -5,7 +5,7 @@ type PsAnalyzer {
   """
   PSScriptAnalyzer version to install
   """
-  pub version: String! = "1.22.0"
+  pub version: String!
 
   """
   PowerShell script paths to exclude from checking
@@ -15,15 +15,43 @@ type PsAnalyzer {
   """
   Extra non-PowerShell file paths to include for scripts that need project context
   """
-  pub includeExtraFiles: [String!]! = []
+  pub includeExtraFiles: [String!]!
+
+  """
+  The files check analyzes
+  """
+  let source: Directory!
+
+  # The files are read here, so check holds them and not the workspace: it is
+  # the same check for as long as they are the same.
+  new(
+    ws: Workspace!,
+    """
+    PSScriptAnalyzer version to install
+    """
+    version: String! = "1.22.0",
+    """
+    PowerShell script paths to exclude from checking
+    """
+    exclude: [String!],
+    """
+    Extra non-PowerShell file paths to include for scripts that need project context
+    """
+    includeExtraFiles: [String!]! = [],
+  ) {
+    self.version = version
+    self.exclude = exclude
+    self.includeExtraFiles = includeExtraFiles
+    let include = ["**/*.ps1", "**/*.psm1", "**/*.psd1"] + includeExtraFiles
+    self.source = ws.directory(".", include: include, exclude: exclude)
+    self
+  }
 
   """
   Run PSScriptAnalyzer on all PowerShell scripts at or below the client's
   working directory
   """
-  pub check(ws: Workspace!): Void @check {
-    let include = ["**/*.ps1", "**/*.psm1", "**/*.psd1"] + includeExtraFiles
-    let source = ws.directory(".", include: include, exclude: exclude)
+  pub check: Void @check {
     let analyze = """
     $ErrorActionPreference = 'Stop'
     Invoke-ScriptAnalyzer -Path . -Recurse -EnableExit
