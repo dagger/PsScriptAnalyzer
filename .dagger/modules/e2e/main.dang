@@ -5,8 +5,8 @@ type E2e {
   """
   Return the PSScriptAnalyzer version installed in the imported module's base image
   """
-  pub base: String! {
-    psAnalyzer()
+  pub base(ws: Workspace!): String! {
+    psAnalyzer(ws: ws)
       .base
       .withExec(["pwsh", "-NoLogo", "-NoProfile", "-NonInteractive", "-Command", "Import-Module PSScriptAnalyzer; (Get-Module PSScriptAnalyzer).Version.ToString()"])
       .stdout
@@ -16,13 +16,13 @@ type E2e {
   Run the imported module's workspace-level check
   """
   pub workspaceCheck(ws: Workspace!): Void @check {
-    psAnalyzer().check(ws)
+    psAnalyzer(ws: ws).check
   }
 
   """
   Run the imported module's workspace check with extra context files included
   """
   pub workspaceCheckWithExtraFiles(ws: Workspace!): Void @check {
-    psAnalyzer(includeExtraFiles: [".dagger/modules/e2e/testdata/clean/config.json"]).check(ws)
+    psAnalyzer(ws: ws, includeExtraFiles: [".dagger/modules/e2e/testdata/clean/config.json"]).check
   }
 }
